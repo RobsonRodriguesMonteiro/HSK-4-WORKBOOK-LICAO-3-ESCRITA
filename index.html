@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK 4 - WORKBOOK - Lição 3 - ESCRITA</title>
+    <style>
+        :root {
+            /* Tema Água Transparente / Azul Claro */
+            --bg-color: #d8f3fc;
+            --glass-bg: rgba(255, 255, 255, 0.55);
+            --glass-border: rgba(0, 180, 216, 0.4);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 119, 182, 0.15);
+            
+            --text-main: #023e8a;
+            --text-muted: #0077b6;
+            
+            --color-gold: #e69500;
+            --color-jade: #02c39a;
+            --color-cyan: #0096c7;
+            
+            --color-correct: #2a9d8f;
+            --color-correct-bg: rgba(42, 157, 143, 0.2);
+            --color-incorrect: #e63946;
+            --color-incorrect-bg: rgba(230, 57, 70, 0.2);
+            --color-close-bg: rgba(230, 149, 0, 0.15);
+            
+            --border-radius: 12px;
+            --panel-width: 280px;
+            --panel-collapsed-width: 60px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            background-image: radial-gradient(circle at top left, #e0fbfc 0%, transparent 50%),
+                              radial-gradient(circle at bottom right, #caf0f8 0%, transparent 50%);
+            color: var(--text-main);
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .water-wave {
+            position: absolute; width: 200vw; height: 200vw;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 40%;
+            animation: wave 25s infinite linear;
+            z-index: -1;
+            top: -50vh; left: -50vw;
+            pointer-events: none;
+        }
+        .water-wave:nth-child(2) { animation: wave 35s infinite linear; background: rgba(0, 180, 216, 0.05); top: -60vh; }
+        
+        @keyframes wave {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .simulator-wrapper {
+            display: flex; width: 95vw; height: 95vh; max-width: 1400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            box-shadow: var(--glass-shadow);
+            overflow: hidden; position: relative;
+        }
+
+        .svg-icon { width: 24px; height: 24px; fill: currentColor; }
+        .svg-large { width: 48px; height: 48px; }
+        .svg-huge { width: 140px; height: 80px; margin: 15px 0; drop-shadow: 0 4px 6px rgba(0,0,0,0.1); display: inline-block; }
+
+        .left-panel {
+            width: var(--panel-width); flex-shrink: 0;
+            border-right: 1px solid var(--glass-border);
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            padding: 20px; position: relative;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        .left-panel.collapsed { width: var(--panel-collapsed-width); padding: 20px 10px; cursor: pointer; }
+        
+        .toggle-panel-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(255,255,255,0.5); border: 1px solid var(--color-cyan);
+            color: var(--color-cyan); border-radius: 50%;
+            width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s; z-index: 10;
+        }
+        .toggle-panel-btn:hover { background: var(--color-cyan); color: white; }
+        .left-panel.collapsed .toggle-panel-btn { right: auto; transform: rotate(180deg); }
+
+        .panel-content { display: flex; flex-direction: column; align-items: center; width: 240px; transition: opacity 0.3s; margin-top: 40px;}
+        .left-panel.collapsed .panel-content { opacity: 0; pointer-events: none; }
+
+        .test-info { text-align: center; margin-bottom: 20px; }
+        .chinese-text { font-size: 22px; line-height: 1.6; letter-spacing: 1px; color: var(--text-main); }
+        .title-text { font-size: 26px; color: var(--color-cyan); font-weight: bold; margin-bottom: 5px;}
+        
+        .pinyin-display { font-size: 15px; color: var(--color-gold); margin-top: 5px; display: none; }
+        .translation-display { font-size: 14px; color: var(--text-muted); margin-top: 8px; border-top: 1px dashed rgba(0,119,182,0.2); padding-top: 8px; display: none; }
+
+        .right-panel { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .content-area { flex: 1; padding: 25px 35px; overflow-y: auto; padding-bottom: 80px; }
+        
+        .content-area::-webkit-scrollbar { width: 6px; }
+        .content-area::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+        .content-area::-webkit-scrollbar-thumb { background: rgba(0, 150, 199, 0.4); border-radius: 3px; }
+
+        .header-bar { display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px; margin-bottom: 20px; }
+        .progress-indicator { font-size: 16px; font-weight: bold; color: var(--text-muted); }
+        .part-indicator { background: rgba(255,255,255,0.6); padding: 5px 15px; border-radius: 20px; border: 1px solid var(--color-cyan); font-weight: bold; color: var(--color-cyan); }
+
+        .btn-action {
+            background: rgba(255,255,255,0.7); border: 1px solid var(--color-cyan); color: var(--color-cyan);
+            padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s;
+            display: inline-flex; align-items: center; gap: 4px; margin-left: 8px;
+        }
+        .btn-action:hover { background: var(--color-cyan); color: white; }
+
+        .text-block { background: rgba(255,255,255,0.4); padding: 15px; border-radius: var(--border-radius); border-left: 4px solid var(--color-cyan); margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .text-block-header { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 10px; gap: 5px; }
+        .text-label { font-size: 12px; font-weight: bold; color: var(--color-cyan); text-transform: uppercase; margin-right: auto; }
+
+        .char-interactive { display: inline; cursor: pointer; transition: 0.2s; border-radius: 3px; padding: 0 1px; }
+        .char-interactive:hover { color: #d00000; background-color: rgba(208, 0, 0, 0.1); }
+
+        .writing-container { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .canvas-area { border: 2px dashed var(--color-cyan); border-radius: 8px; background: rgba(255,255,255,0.8); position: relative; height: 150px; width: 100%; max-width: 600px; margin: 0 auto;}
+        canvas { width: 100%; height: 100%; cursor: crosshair; }
+        .canvas-tools { position: absolute; top: 5px; right: 5px; }
+        .btn-clear { background: var(--color-incorrect-bg); color: #d00000; border: 1px solid #d00000; padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold;}
+        
+        .input-area { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;}
+        .answer-input { 
+            width: 100%; padding: 15px; font-size: 20px; border: 2px solid var(--glass-border); 
+            border-radius: 8px; background: rgba(255,255,255,0.9); color: var(--text-main); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: 0.3s;
+        }
+        .answer-input:focus { outline: none; border-color: var(--color-cyan); box-shadow: 0 0 10px rgba(0, 150, 199, 0.2); }
+        
+        .answer-input.state-correct { border-color: var(--color-correct); background: var(--color-correct-bg); color: #1a635a; font-weight: bold;}
+        .answer-input.state-incorrect { border-color: var(--color-incorrect); background: var(--color-incorrect-bg); color: #7a1f26; }
+        .answer-input.state-close { border-color: var(--color-gold); background: var(--color-close-bg); color: #8a5a00; font-weight: bold;}
+
+        .btn-check-main {
+            background: var(--color-jade); color: white; border: none; padding: 15px; border-radius: 8px;
+            font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-check-main:hover { background: #02a380; box-shadow: 0 4px 15px rgba(2, 195, 154, 0.4); transform: translateY(-2px); }
+        .btn-check-main:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .feedback-box {
+            display: none; margin-top: 15px; padding: 15px; border-radius: 8px; background: rgba(255,255,255,0.8);
+            border-left: 4px solid var(--color-gold);
+        }
+
+        .global-nav {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border-top: 1px solid var(--glass-border);
+            padding: 12px 25px; display: flex; justify-content: space-between; align-items: center; z-index: 50;
+        }
+        .nav-btn {
+            background: transparent; border: 1px solid var(--color-cyan); color: var(--color-cyan);
+            padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold;
+            display: flex; align-items: center; gap: 6px; transition: 0.3s;
+        }
+        .nav-btn:hover:not(:disabled) { background: var(--color-cyan); color: white; }
+        .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; border-color: #999; color: #777; }
+        .nav-part-btn { border-color: var(--color-gold); color: var(--color-gold); }
+        .nav-part-btn:hover:not(:disabled) { background: var(--color-gold); color: white; }
+
+        .results-summary { text-align: center; margin-bottom: 30px; background: rgba(255,255,255,0.5); padding: 20px; border-radius: 12px;}
+        .results-score { font-size: 40px; color: var(--color-jade); font-weight: bold; margin: 10px 0; }
+        .result-item { background: rgba(255,255,255,0.6); padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid #ccc; display: flex; flex-direction: column; gap: 8px;}
+        .result-item.correct { border-left-color: var(--color-correct); }
+        .result-item.incorrect { border-left-color: var(--color-incorrect); }
+        .result-item.close { border-left-color: var(--color-gold); }
+        .result-row { display: flex; gap: 10px; align-items: baseline;}
+        .result-label { font-size: 12px; font-weight: bold; color: var(--text-muted); width: 80px; flex-shrink: 0;}
+
+        #tooltip {
+            position: fixed; background: rgba(255, 255, 255, 0.95); border: 1px solid var(--color-cyan);
+            padding: 12px; border-radius: 8px; pointer-events: none; z-index: 1000; display: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15); min-width: 150px; color: var(--text-main);
+        }
+        .tt-word { text-align: center; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eee; font-size: 24px;}
+        .tt-pinyin { color: var(--color-jade); font-size: 16px; font-weight: bold; }
+        .tt-trans { color: var(--color-gold); font-size: 14px; font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .simulator-wrapper { flex-direction: column; height: 100vh; width: 100vw; border-radius: 0; }
+            .left-panel { width: 100%; flex-direction: row; padding: 10px 15px; height: 60px; justify-content: space-between;}
+            .left-panel.collapsed { width: 100%; height: 60px; }
+            .panel-content { flex-direction: row; margin-top: 0; width: auto; gap: 15px; align-items: center;}
+            .title-text { font-size: 18px; margin: 0;}
+            .toggle-panel-btn { display: none; }
+            .content-area { padding: 15px; }
+            .global-nav { padding: 10px; flex-wrap: wrap; gap: 8px; justify-content: center;}
+            .nav-btn { padding: 6px 12px; font-size: 12px; flex: 1; justify-content: center;}
+        }
+    </style>
+</head>
+<body>
+
+    <div class="water-wave"></div>
+    <div class="water-wave"></div>
+
+    <div class="simulator-wrapper">
+        <div class="left-panel" id="left-panel">
+            <div class="toggle-panel-btn" id="btn-toggle-panel" title="Minimizar/Expandir">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+            </div>
+            
+            <div class="panel-content">
+                <svg class="svg-large" style="fill: var(--color-cyan); margin-bottom: 15px;" viewBox="0 0 24 24">
+                    <path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2z"/>
+                </svg>
+                <div class="test-info">
+                    <div class="title-text">HSK 4 书写</div>
+                    <div class="chinese-text" style="font-size: 16px;">第三课：经理对我印象不错</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="content-area" id="content-area">
+                
+                <div class="header-bar" id="header-bar">
+                    <div class="progress-indicator" id="progress-text"></div>
+                    <div class="part-indicator" id="part-text"></div>
+                </div>
+
+                <div id="dynamic-content"></div>
+
+            </div>
+
+            <div class="global-nav">
+                <button class="nav-btn nav-part-btn" id="btn-prev-part">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M18.41 16.59L13.82 12l4.59-4.59L17 6l-6 6 6 6zM6 6h2v12H6z"/></svg> Parte Ant.
+                </button>
+                <button class="nav-btn" id="btn-prev">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg> Anterior
+                </button>
+                <button class="nav-btn" id="btn-next">
+                    Próximo <svg class="svg-icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+                </button>
+                <button class="nav-btn nav-part-btn" id="btn-next-part">
+                    Próx. Parte <svg class="svg-icon" viewBox="0 0 24 24"><path d="M5.59 7.41L10.18 12l-4.59 4.59L7 18l6-6-6-6zM16 6h2v12h-2z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tooltip">
+        <div class="tt-word" id="tt-word"></div>
+        <div class="tt-pinyin" id="tt-pinyin"></div>
+        <div class="tt-trans" id="tt-trans"></div>
+    </div>
+
+    <script>
+        // --- DICTIONARIES ---
+        const wordsDict = {
+            "通知": {p: "tōngzhī", t: "avisar / notificar"},
+            "大家": {p: "dàjiā", t: "todos (todo mundo)"},
+            "高校长": {p: "Gāo xiàozhǎng", t: "Reitor/Diretor Gao"},
+            "让我": {p: "ràng wǒ", t: "pediu/deixou que eu"},
+            "下午": {p: "xiàwǔ", t: "tarde / parte da tarde"},
+            "两点": {p: "liǎng diǎn", t: "duas horas"},
+            "开会": {p: "kāihuì", t: "ter uma reunião"},
+            "改变": {p: "gǎibiàn", t: "mudar / transformar"},
+            "第一印象": {p: "dì-yī yìnxiàng", t: "primeira impressão"},
+            "印象": {p: "yìnxiàng", t: "impressão"},
+            "第一": {p: "dì-yī", t: "primeiro(a)"},
+            "一般": {p: "yìbān", t: "geralmente / comum"},
+            "很难": {p: "hěn nán", t: "muito difícil"},
+            "服务员": {p: "fúwùyuán", t: "atendente / garçom"},
+            "两名": {p: "liǎng míng", t: "dois/duas (profissionais)"},
+            "招聘": {p: "zhāopìn", t: "contratar / recrutar"},
+            "楼下": {p: "lóuxià", t: "andar de baixo"},
+            "超市": {p: "chāoshì", t: "supermercado"},
+            "安排": {p: "ānpái", t: "organizar / cronograma"},
+            "时间": {p: "shíjiān", t: "tempo / horário"},
+            "紧张": {p: "jǐnzhāng", t: "tenso / apertado"},
+            "那位": {p: "nà wèi", t: "aquele(a) (formal)"},
+            "司机": {p: "sījī", t: "motorista"},
+            "很深的": {p: "hěn shēn de", t: "muito profundo(a)"},
+            "留下": {p: "liúxià", t: "deixar (ficar)"},
+            "留下了": {p: "liúxià le", t: "deixou"},
+            "给我": {p: "gěi wǒ", t: "para mim / a mim"},
+            "这次": {p: "zhè cì", t: "desta vez / esta vez"},
+            "面试": {p: "miànshì", t: "entrevista"},
+            "一直": {p: "yìzhí", t: "sempre / continuamente"},
+            "准时": {p: "zhǔnshí", t: "pontual / no horário"},
+            "从来": {p: "cónglái", t: "desde sempre / (com 不) nunca"},
+            "迟到": {p: "chídào", t: "atrasar-se"}
+        };
+
+        const charDict = {
+            "的": {p: "de", t: "partícula possessiva/descritiva"},
+            "人": {p: "rén", t: "pessoa"},
+            "你": {p: "nǐ", t: "você"},
+            "我": {p: "wǒ", t: "eu"},
+            "他": {p: "tā", t: "ele"},
+            "去": {p: "qù", t: "ir"},
+            "是": {p: "shì", t: "ser / estar"},
+            "让": {p: "ràng", t: "fazer / pedir / deixar"},
+            "事": {p: "shì", t: "assunto / coisa"},
+            "们": {p: "men", t: "sufixo plural"},
+            "得": {p: "de", t: "partícula de grau/estado"},
+            "很": {p: "hěn", t: "muito"},
+            "难": {p: "nán", t: "difícil"},
+            "要": {p: "yào", t: "querer / dever / precisar"},
+            "了": {p: "le", t: "partícula de mudança de estado/passado"},
+            "这": {p: "zhè", t: "este/esta"},
+            "个": {p: "gè", t: "classificador geral"},
+            "不": {p: "bù", t: "não"}
+        };
+
+        // --- NEW SVG ASSETS FOR LESSON 3 ---
+        const svgs = {
+            // Prancheta com relógio / calendário (安排)
+            schedule: `<svg class="svg-huge" viewBox="0 0 100 50">
+                <rect x="35" y="5" width="30" height="40" rx="3" fill="#e0fbfc" stroke="#0096c7" stroke-width="2"/>
+                <path d="M 40 10 L 60 10 M 40 16 L 50 16 M 40 22 L 60 22 M 40 28 L 50 28" stroke="#023e8a" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="70" cy="35" r="12" fill="white" stroke="#e69500" stroke-width="2"/>
+                <circle cx="70" cy="35" r="2" fill="#023e8a"/>
+                <path d="M 70 35 L 70 28 M 70 35 L 75 35" stroke="#023e8a" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+            // Relógio Grande e Analógico (准时)
+            clock: `<svg class="svg-huge" viewBox="0 0 100 50">
+                <circle cx="50" cy="25" r="20" fill="white" stroke="#02c39a" stroke-width="4"/>
+                <circle cx="50" cy="25" r="3" fill="#023e8a"/>
+                <!-- Ponteiros marcando pontualmente (ex: 12 em ponto ou 9 em ponto) -->
+                <path d="M 50 25 L 50 12" stroke="#e69500" stroke-width="3" stroke-linecap="round"/> <!-- Minutos -->
+                <path d="M 50 25 L 38 25" stroke="#023e8a" stroke-width="4" stroke-linecap="round"/> <!-- Horas (9:00) -->
+                <!-- Marcadores de hora -->
+                <line x1="50" y1="7" x2="50" y2="10" stroke="#0096c7" stroke-width="2"/>
+                <line x1="50" y1="40" x2="50" y2="43" stroke="#0096c7" stroke-width="2"/>
+                <line x1="70" y1="25" x2="67" y2="25" stroke="#0096c7" stroke-width="2"/>
+                <line x1="30" y1="25" x2="33" y2="25" stroke="#0096c7" stroke-width="2"/>
+            </svg>`
+        };
+
+        // --- DATA ---
+        const quizData = [
+            // PARTE 1
+            {
+                type: 'intro', part: 1, title: '第一部分',
+                instChar: '第 44 到 48 题：完成句子。', instPy: 'Dì 44 dào 48 tí: Wánchéng jùzi.', instTr: 'Questões 44 a 48: Ordene e complete as frases.',
+                examples: [{
+                    words: '那座桥 / 800 年的 / 历史 / 有 / 了',
+                    ans: '那座桥有 800 年的历史了。', py: 'Nà zuò qiáo yǒu 800 nián de lìshǐ le.', tr: 'Aquela ponte já tem 800 anos de história.',
+                    svg: null
+                }]
+            },
+            {
+                id: 44, type: 'arrange', part: 1,
+                words: '通知 / 大家 / 高校长让我 / 下午两点开会',
+                ansChar: '高校长让我通知大家下午两点开会。', ansPy: 'Gāo xiàozhǎng ràng wǒ tōngzhī dàjiā xiàwǔ liǎng diǎn kāihuì.', ansTr: 'O reitor Gao me pediu para avisar a todos que haverá uma reunião às duas da tarde.'
+            },
+            {
+                id: 45, type: 'arrange', part: 1,
+                words: '改变 / 第一印象 / 很 / 一般 / 难',
+                ansChar: '第一印象一般很难改变。', ansPy: 'Dì-yī yìnxiàng yìbān hěn nán gǎibiàn.', ansTr: 'A primeira impressão geralmente é muito difícil de mudar.'
+            },
+            {
+                id: 46, type: 'arrange', part: 1,
+                words: '两名服务员 / 招聘 / 楼下的 / 要 / 超市',
+                ansChar: '楼下的超市要招聘两名服务员。', ansPy: 'Lóuxià de chāoshì yào zhāopìn liǎng míng fúwùyuán.', ansTr: 'O supermercado do andar de baixo quer contratar dois atendentes.'
+            },
+            {
+                id: 47, type: 'arrange', part: 1,
+                words: '安排 / 时间 / 得 / 紧张 / 很',
+                ansChar: '时间安排得很紧张。', ansPy: 'Shíjiān ānpái de hěn jǐnzhāng.', ansTr: 'O cronograma do tempo foi organizado de forma muito apertada.'
+            },
+            {
+                id: 48, type: 'arrange', part: 1,
+                words: '印象 / 那位司机 / 很深的 / 给我 / 留下了',
+                ansChar: '那位司机给我留下了很深的印象。', ansPy: 'Nà wèi sījī gěi wǒ liúxià le hěn shēn de yìnxiàng.', ansTr: 'Aquele motorista me deixou uma impressão muito profunda.'
+            },
+            
+            // PARTE 2
+            {
+                type: 'intro', part: 2, title: '第二部分',
+                instChar: '第 49 到 50 题：看图，用词造句。', instPy: 'Dì 49 dào 50 tí: Kàn tú, yòng cí zàojù.', instTr: 'Questões 49 a 50: Olhe as fotos e use as palavras para criar frases.',
+                examples: [{
+                    words: '安排 (ānpái)',
+                    ans: '这次面试时间安排得很紧张。', py: 'Zhè cì miànshì shíjiān ānpái de hěn jǐnzhāng.', tr: 'O horário desta entrevista foi organizado de forma muito apertada.',
+                    svg: svgs.schedule
+                }]
+            },
+            {
+                id: 49, type: 'create', part: 2,
+                words: '安排 (ānpái)', svg: svgs.schedule,
+                ansChar: '这次面试时间安排得很紧张。', ansPy: 'Zhè cì miànshì shíjiān ānpái de hěn jǐnzhāng.', ansTr: 'O horário desta entrevista foi organizado de forma muito apertada.'
+            },
+            {
+                id: 50, type: 'create', part: 2,
+                words: '准时 (zhǔnshí)', svg: svgs.clock,
+                ansChar: '他这个人一直很准时，开会从来不迟到。', ansPy: 'Tā zhège rén yìzhí hěn zhǔnshí, kāihuì cónglái bù chídào.', ansTr: 'Ele sempre foi uma pessoa muito pontual, nunca se atrasa para as reuniões.'
+            }
+        ];
+
+        // --- APP STATE ---
+        let currentIndex = 0;
+        let userInputs = new Array(quizData.length).fill("");
+        let isChecked = new Array(quizData.length).fill(false);
+        let canvasCtx = null;
+        let isDrawing = false;
+
+        // --- DOM ---
+        const dom = {
+            dynamicContent: document.getElementById('dynamic-content'),
+            progressText: document.getElementById('progress-text'),
+            partText: document.getElementById('part-text'),
+            leftPanel: document.getElementById('left-panel'),
+            btnTogglePanel: document.getElementById('btn-toggle-panel'),
+            btnPrev: document.getElementById('btn-prev'),
+            btnNext: document.getElementById('btn-next'),
+            btnPrevPart: document.getElementById('btn-prev-part'),
+            btnNextPart: document.getElementById('btn-next-part'),
+            tooltip: document.getElementById('tooltip'),
+            ttWord: document.getElementById('tt-word'),
+            ttPinyin: document.getElementById('tt-pinyin'),
+            ttTrans: document.getElementById('tt-trans'),
+            headerBar: document.getElementById('header-bar')
+        };
+
+        // --- HELPERS ---
+        function wrapText(text) {
+            if (!text) return '';
+            let result = '';
+            let i = 0;
+            while (i < text.length) {
+                if (!/[\u4E00-\u9FA5]/.test(text[i])) { 
+                    result += text[i]; 
+                    i++; 
+                    continue; 
+                }
+                
+                let matchFound = false;
+                for (let len = 4; len >= 1; len--) {
+                    if (i + len <= text.length) {
+                        let wordCandidate = text.substring(i, i + len);
+                        if (wordsDict[wordCandidate] || charDict[wordCandidate]) {
+                            result += `<div class="char-interactive" data-w="${wordCandidate}">${wordCandidate}</div>`;
+                            i += len; 
+                            matchFound = true; 
+                            break;
+                        }
+                    }
+                }
+                if (!matchFound) { 
+                    let char = text[i];
+                    result += `<div class="char-interactive" data-w="${char}">${char}</div>`;
+                    i++; 
+                }
+            }
+            return result;
+        }
+
+        function normalizeStr(str) {
+            return str.replace(/[。，！？、\s]/g, '');
+        }
+
+        function processUserText(text) {
+            let cleanText = text.replace(/\s+/g, '');
+            let pinyinArr = [];
+            let transArr = [];
+            let i = 0;
+
+            while (i < cleanText.length) {
+                if (!/[\u4E00-\u9FA5]/.test(cleanText[i])) {
+                    pinyinArr.push(cleanText[i]); transArr.push(cleanText[i]); i++; continue;
+                }
+                let match = false;
+                for (let len = 4; len >= 1; len--) {
+                    if (i + len <= cleanText.length) {
+                        let chunk = cleanText.substring(i, i + len);
+                        if (wordsDict[chunk]) {
+                            pinyinArr.push(wordsDict[chunk].p); transArr.push(wordsDict[chunk].t);
+                            i += len; match = true; break;
+                        } else if (charDict[chunk]) {
+                            pinyinArr.push(charDict[chunk].p); transArr.push(charDict[chunk].t);
+                            i += len; match = true; break;
+                        }
+                    }
+                }
+                if (!match) { pinyinArr.push('?'); transArr.push('?'); i++; }
+            }
+            return { p: pinyinArr.join(' '), t: transArr.join(' | ') };
+        }
+
+        // --- RENDERERS ---
+        function renderView() {
+            dom.dynamicContent.innerHTML = '';
+            
+            if (currentIndex >= quizData.length) {
+                renderResults(); return;
+            }
+
+            const data = quizData[currentIndex];
+            dom.headerBar.style.display = 'flex';
+            
+            dom.btnPrev.disabled = currentIndex === 0;
+            dom.btnNext.innerHTML = currentIndex === quizData.length - 1 ? 
+                'Finalizar ✅' : 'Próximo <svg class="svg-icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>';
+
+            let nextP = -1, prevP = -1;
+            for (let i = currentIndex + 1; i < quizData.length; i++) { if (quizData[i].type === 'intro') { nextP = i; break; } }
+            for (let i = currentIndex - 1; i >= 0; i--) { if (quizData[i].type === 'intro') { prevP = i; break; } }
+            
+            dom.btnNextPart.disabled = nextP === -1;
+            dom.btnPrevPart.disabled = prevP === -1;
+            dom.btnNextPart.onclick = () => { if (nextP !== -1) { currentIndex = nextP; renderView(); } };
+            dom.btnPrevPart.onclick = () => { if (prevP !== -1) { currentIndex = prevP; renderView(); } };
+
+            if (data.type === 'intro') {
+                dom.progressText.innerText = '';
+                dom.partText.innerText = data.title;
+                renderIntro(data);
+            } else {
+                dom.progressText.innerText = `Questão ${data.id}`;
+                dom.partText.innerText = data.part === 1 ? '第一部分' : '第二部分';
+                renderQuestion(data);
+            }
+        }
+
+        function renderIntro(data) {
+            let html = `
+                <div class="text-block">
+                    <div class="text-block-header">
+                        <div class="chinese-text" style="font-size: 24px; font-weight:bold; color:var(--color-cyan);">${data.title}</div>
+                    </div>
+                    <div class="chinese-text" style="font-size: 20px; margin-bottom:10px;">
+                        ${wrapText(data.instChar)}
+                        <button class="btn-action" onclick="toggleDisplay('intro-py')">Pīnyīn</button>
+                        <button class="btn-action" onclick="toggleDisplay('intro-tr')">Tradução</button>
+                    </div>
+                    <div id="intro-py" class="pinyin-display">${data.instPy}</div>
+                    <div id="intro-tr" class="translation-display">${data.instTr}</div>
+                </div>
+            `;
+
+            data.examples.forEach((ex, i) => {
+                html += `
+                    <div class="text-block" style="border-left-color: var(--color-gold);">
+                        <div class="text-label">Exemplo</div>
+                        ${ex.svg ? `<div style="text-align:center;">${ex.svg}</div>` : ''}
+                        
+                        <div style="font-size: 18px; margin: 15px 0;">Palavras: <strong>${wrapText(ex.words)}</strong></div>
+                        
+                        <div class="chinese-text" style="color:var(--color-jade);">
+                            ${wrapText(ex.ans)}
+                            <button class="btn-action" onclick="toggleDisplay('ex-py-${i}')">Pīnyīn</button>
+                            <button class="btn-action" onclick="toggleDisplay('ex-tr-${i}')">Tradução</button>
+                        </div>
+                        <div id="ex-py-${i}" class="pinyin-display">${ex.py}</div>
+                        <div id="ex-tr-${i}" class="translation-display">${ex.tr}</div>
+                    </div>
+                `;
+            });
+
+            dom.dynamicContent.innerHTML = html;
+        }
+
+        function renderQuestion(data) {
+            let isDone = isChecked[currentIndex];
+            let currentVal = userInputs[currentIndex] || "";
+
+            let html = `
+                <div class="text-block">
+                    <div class="text-label">Escreva a frase correta</div>
+                    ${data.svg ? `<div style="text-align:center;">${data.svg}</div>` : ''}
+                    <div style="font-size: 20px; font-weight: bold; margin: 15px 0; letter-spacing: 2px;">
+                        ${wrapText(data.words)}
+                    </div>
+                    
+                    ${data.part === 2 ? `
+                        <div style="margin-top: 15px; border-top: 1px dashed rgba(0,0,0,0.1); padding-top: 15px;">
+                            <button class="btn-action" style="margin-left:0; background: var(--color-cyan); color: white; padding: 10px 15px; font-size: 14px; border-radius: 6px;" onclick="toggleDisplay('possible-ans-${data.id}')">
+                                💡 Mostrar Possível Resposta
+                            </button>
+                            <div id="possible-ans-${data.id}" style="display:none; margin-top: 15px; padding: 15px; background: rgba(255,255,255,0.7); border-radius: 8px; border-left: 4px solid var(--color-gold);">
+                                <div class="chinese-text" style="color:var(--color-jade);">${wrapText(data.ansChar)}
+                                    <button class="btn-action" onclick="toggleDisplay('poss-py-${data.id}')">Pīnyīn</button>
+                                    <button class="btn-action" onclick="toggleDisplay('poss-tr-${data.id}')">Tradução</button>
+                                </div>
+                                <div id="poss-py-${data.id}" class="pinyin-display">${data.ansPy}</div>
+                                <div id="poss-tr-${data.id}" class="translation-display">${data.ansTr}</div>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="writing-container">
+                    <div class="text-label">Rascunho de Escrita Livre (Opcional)</div>
+                    <div class="canvas-area">
+                        <canvas id="writeCanvas"></canvas>
+                        <div class="canvas-tools">
+                            <button class="btn-clear" onclick="clearCanvas()">Limpar Rascunho</button>
+                        </div>
+                    </div>
+
+                    <div class="input-area">
+                        <div class="text-label">Digite sua resposta final aqui:</div>
+                        <input type="text" id="answerInput" class="answer-input" value="${currentVal}" ${isDone ? 'disabled' : ''} placeholder="Escreva em caracteres chineses..." autocomplete="off">
+                        
+                        <button id="btnCheckAction" class="btn-check-main" ${isDone ? 'disabled' : ''} onclick="checkAnswer()">
+                            ${isDone ? '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Resposta Registrada' : 'Checar Resposta'}
+                        </button>
+                    </div>
+
+                    <div id="feedbackBox" class="feedback-box"></div>
+                </div>
+            `;
+            
+            dom.dynamicContent.innerHTML = html;
+            setupCanvas();
+            
+            if(isDone) showFeedback(data, currentVal);
+        }
+
+        // --- CANVAS LOGIC ---
+        function setupCanvas() {
+            const canvas = document.getElementById('writeCanvas');
+            if(!canvas) return;
+            canvasCtx = canvas.getContext('2d');
+            
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            canvasCtx.lineWidth = 4;
+            canvasCtx.lineCap = 'round';
+            canvasCtx.strokeStyle = '#023e8a';
+
+            function getPos(e) {
+                const r = canvas.getBoundingClientRect();
+                if(e.touches) {
+                    return { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top };
+                }
+                return { x: e.clientX - r.left, y: e.clientY - r.top };
+            }
+
+            const start = (e) => { isDrawing = true; const p = getPos(e); canvasCtx.beginPath(); canvasCtx.moveTo(p.x, p.y); e.preventDefault();};
+            const move = (e) => { if(!isDrawing) return; const p = getPos(e); canvasCtx.lineTo(p.x, p.y); canvasCtx.stroke(); e.preventDefault();};
+            const end = (e) => { isDrawing = false; };
+
+            canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); canvas.addEventListener('mouseup', end); canvas.addEventListener('mouseout', end);
+            canvas.addEventListener('touchstart', start, {passive: false}); canvas.addEventListener('touchmove', move, {passive: false}); canvas.addEventListener('touchend', end);
+        }
+
+        function clearCanvas() {
+            const canvas = document.getElementById('writeCanvas');
+            if(canvasCtx && canvas) canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // --- ANSWER CHECKING ---
+        function checkAnswer() {
+            const inputEl = document.getElementById('answerInput');
+            const userText = inputEl.value.trim();
+            if(!userText) return;
+
+            userInputs[currentIndex] = userText;
+            isChecked[currentIndex] = true;
+            const data = quizData[currentIndex];
+
+            showFeedback(data, userText);
+            renderView();
+        }
+
+        function showFeedback(data, userText) {
+            const fb = document.getElementById('feedbackBox');
+            const inputEl = document.getElementById('answerInput');
+            if(!fb || !inputEl) return;
+
+            const isPart2 = data.part === 2;
+            const isExactCorrect = normalizeStr(userText) === normalizeStr(data.ansChar);
+            
+            // Tratamento especial para Parte 2: O sistema NÃO dá erro nesta seção criativa.
+            inputEl.classList.remove('state-correct', 'state-incorrect', 'state-close');
+            
+            if (isPart2) {
+                inputEl.classList.add('state-close'); // Sempre 'close' (laranja) independentemente da resposta digitada
+            } else {
+                inputEl.classList.add(isExactCorrect ? 'state-correct' : 'state-incorrect');
+            }
+
+            fb.style.display = 'block';
+            
+            let fbHeaderStr = '';
+            if (isPart2) {
+                fb.style.borderColor = 'var(--color-gold)';
+                fbHeaderStr = `<div style="font-size: 16px; font-weight:bold; color: var(--color-gold)">🌟 Resposta Registrada! Como a redação é livre, veja a sugestão do gabarito oficial:</div>`;
+            } else {
+                fb.style.borderColor = isExactCorrect ? 'var(--color-correct)' : 'var(--color-incorrect)';
+                fbHeaderStr = `<div style="font-size: 16px; font-weight:bold; color: ${isExactCorrect ? 'var(--color-correct)' : 'var(--color-incorrect)'}">
+                    ${isExactCorrect ? '✅ Resposta Correta!' : '❌ Resposta Incorreta'}
+                </div>`;
+            }
+
+            fb.innerHTML = `
+                ${fbHeaderStr}
+                <div style="margin-top: 15px;">
+                    <div class="text-label">${isPart2 ? 'Sugestão de Gabarito:' : 'Gabarito Oficial:'}</div>
+                    <div class="chinese-text" style="color:var(--color-jade);">${wrapText(data.ansChar)}
+                        <button class="btn-action" onclick="toggleDisplay('fb-py')">Pīnyīn</button>
+                        <button class="btn-action" onclick="toggleDisplay('fb-tr')">Tradução</button>
+                    </div>
+                    <div id="fb-py" class="pinyin-display">${data.ansPy}</div>
+                    <div id="fb-tr" class="translation-display">${data.ansTr}</div>
+                </div>
+            `;
+        }
+
+        // --- RESULTS SCREEN ---
+        function renderResults() {
+            dom.headerBar.style.display = 'none';
+            dom.dynamicContent.innerHTML = '';
+            
+            let html = `
+                <div class="chinese-text" style="text-align:center; font-size: 28px; color:var(--color-cyan); margin-bottom: 20px;">Resultado Final</div>
+            `;
+
+            let correctCount = 0, total = 0;
+            let listHtml = '';
+
+            quizData.forEach((q, idx) => {
+                if(q.type === 'intro') return;
+                total++;
+                let uTxt = userInputs[idx] || "(Em branco)";
+                let isPart2 = q.part === 2;
+                
+                let isExactCor = (normalizeStr(uTxt) === normalizeStr(q.ansChar));
+                // Para a parte 2, SEMPRE consideramos a resposta válida (Resposta Próxima / Sugestão)
+                let isCor = isPart2 ? true : (isChecked[idx] && isExactCor);
+                
+                if(isCor) correctCount++;
+
+                let itemClass = isPart2 ? 'close' : (isCor ? 'correct' : 'incorrect');
+                let iconLabel = isPart2 ? '🌟 (Resposta Próxima)' : (isCor ? '✅' : '❌');
+
+                let processed = processUserText(userInputs[idx] || "");
+
+                listHtml += `
+                    <div class="result-item ${itemClass}">
+                        <div style="font-weight:bold; font-size: 16px; color:var(--text-main);">Questão ${q.id} ${iconLabel}</div>
+                        <div class="result-row"><div class="result-label">Você:</div> <div class="chinese-text" style="font-size:18px;">${wrapText(uTxt)}</div></div>
+                        <div class="result-row"><div class="result-label">Pinyin (Você):</div> <div style="color:var(--color-jade); font-size:14px;">${processed.p}</div></div>
+                        <div class="result-row"><div class="result-label">Trad. (Você):</div> <div style="color:var(--color-gold); font-size:13px;">${processed.t}</div></div>
+                        <hr style="border:0; border-top: 1px dashed rgba(0,0,0,0.1); width:100%;">
+                        <div class="result-row"><div class="result-label">${isPart2 ? 'Sugestão' : 'Gabarito'}:</div> <div class="chinese-text" style="font-size:18px; color:var(--color-jade);">${wrapText(q.ansChar)}</div></div>
+                        <div class="result-row"><div class="result-label">Tradução:</div> <div style="color:var(--text-muted); font-size:14px;">${q.ansTr}</div></div>
+                    </div>
+                `;
+            });
+
+            let pct = Math.round((correctCount/total)*100);
+            html += `
+                <div class="results-summary">
+                    <div style="font-size: 16px;">Acertos (+ Respostas Próximas)</div>
+                    <div class="results-score">${correctCount} / ${total}</div>
+                    <div style="color: var(--text-muted);">${pct}% de aproveitamento</div>
+                </div>
+                ${listHtml}
+                <div style="text-align:center; margin-top:20px;">
+                    <button class="btn-check-main" style="display:inline-block;" onclick="location.reload()">Refazer Teste</button>
+                </div>
+            `;
+            dom.dynamicContent.innerHTML = html;
+        }
+
+        // --- GLOBAL INTERACTIONS ---
+        function toggleDisplay(id) {
+            const el = document.getElementById(id);
+            if(el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        }
+
+        dom.btnPrev.onclick = () => { if(currentIndex > 0) { currentIndex--; renderView(); } };
+        dom.btnNext.onclick = () => { currentIndex++; renderView(); };
+        
+        dom.btnTogglePanel.onclick = () => {
+            dom.leftPanel.classList.toggle('collapsed');
+        };
+        dom.leftPanel.onclick = (e) => {
+            if(dom.leftPanel.classList.contains('collapsed') && e.target !== dom.btnTogglePanel) {
+                dom.leftPanel.classList.remove('collapsed');
+            }
+        };
+
+        // TOOLTIP LOGIC
+        document.addEventListener('mouseover', (e) => {
+            if(e.target.classList.contains('char-interactive')) {
+                let w = e.target.getAttribute('data-w');
+                let data = wordsDict[w] || charDict[w] || {p:"...", t:"..."};
+                dom.ttWord.innerText = w;
+                dom.ttPinyin.innerText = data.p;
+                dom.ttTrans.innerText = data.t;
+                
+                dom.tooltip.style.display = 'block';
+                const rect = dom.tooltip.getBoundingClientRect();
+                let x = e.clientX + 15; let y = e.clientY + 15;
+                if(x + rect.width > window.innerWidth) x = e.clientX - rect.width - 15;
+                if(y + rect.height > window.innerHeight) y = e.clientY - rect.height - 15;
+                
+                dom.tooltip.style.left = x + 'px';
+                dom.tooltip.style.top = y + 'px';
+            }
+        });
+        document.addEventListener('mouseout', (e) => {
+            if(e.target.classList.contains('char-interactive')) dom.tooltip.style.display = 'none';
+        });
+
+        // INIT
+        window.onload = () => { renderView(); };
+
+    </script>
+</body>
+</html>
